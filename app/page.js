@@ -1,66 +1,95 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { useState } from "react";
+import colleges from "./data/colleges";
+import CollegeForm from "./components/CollegeForm";
+import CollegeCard from "./components/CollegeCard";
+import { getEligibleColleges } from "./utils/predictor";
 
 export default function Home() {
+  const [course, setCourse] = useState("");
+  const [rank, setRank] = useState("");
+  const [state, setState] = useState("Any");
+  const [fee, setFee] = useState("");
+  const [results, setResults] = useState([]);
+  const [error, setError] = useState("");
+  const [searched, setSearched] = useState(false);
+
+  const predictColleges = () => {
+    if (!course) {
+      setError("Please select a course");
+      return;
+    }
+
+    if (!rank) {
+      setError("Please enter your rank");
+      return;
+    }
+
+    if (!fee) {
+      setError("Please enter your annual fee");
+      return;
+    }
+
+    if (Number(rank) < 1 || Number(rank) > 100000) {
+      setError("Please enter a valid rank between 1 and 100000");
+      return;
+    }
+
+    setError("");
+    const eligibleColleges = getEligibleColleges(colleges, {
+      course,
+      rank,
+      state,
+      fee,
+    });
+
+    setSearched(true);
+    setResults(eligibleColleges);
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <div className="container py-5">
+        <div className="row justify-content-center">
+          <div className="col-md-8">
+            <h1 className="text-center">Mini College predictor </h1>
+            <p className="text-center text-muted mb-4">
+              Find colleges based on your rank, course and budget.
+            </p>
+          </div>
+
+          <CollegeForm
+            course={course}
+            rank={rank}
+            state={state}
+            fee={fee}
+            error={error}
+            disabled={!course || !rank || !fee}
+            onCourseChange={(e) => setCourse(e.target.value)}
+            onRankChange={(e) => setRank(e.target.value)}
+            onStateChange={(e) => setState(e.target.value)}
+            onFeeChange={(e) => setFee(e.target.value)}
+            onSubmit={predictColleges}
+          />
+
+          {results.length > 0 && (
+            <div className="card mb-3 shadow border-0">
+              <h2>Eligible Colleges</h2>
+              <ul className="list-group">
+                {results.map((college) => (
+                  <CollegeCard key={college.id} college={college} />
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {searched && results.length === 0 && !error && (
+            <div className="mt-4">
+              <h2>No eligible colleges found.</h2>
+            </div>
+          )}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mini College Predictor
+
+A simple Next.js app that helps students find eligible colleges based on course, rank, preferred state, and annual fee.
+
+## Features
+
+- Predicts eligible colleges from a local dataset
+- Supports B.Tech and MBA courses
+- Filters by closing rank, state, and maximum annual fee
+- Displays results with college details like name, closing rank, state, and fee
+- Built with Next.js, React, and Bootstrap
+
+## Project Structure
+
+- `app/page.js` - main UI and prediction logic
+- `app/components/CollegeForm.js` - search form for course, rank, state, and fee
+- `app/components/CollegeCard.js` - result card display for each college
+- `app/utils/predictor.js` - eligibility filtering and sorting logic
+- `app/data/colleges.js` - sample college dataset
+- `app/layout.js` - global layout, font setup, and styles
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000` in your browser.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## How to Use
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Select a course (`B.Tech` or `MBA`)
+2. Enter your rank
+3. Choose a state (or `Any` for all states)
+4. Enter your maximum annual fee
+5. Click `Predict Colleges`
 
-## Learn More
+The app shows eligible colleges matching your criteria or a message if none are found.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `npm run dev` - starts the development server
+- `npm run build` - builds the production app
+- `npm run start` - starts the production server
+- `npm run lint` - runs ESLint
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Dependencies
 
-## Deploy on Vercel
+- `next` `16.2.12`
+- `react` `19.2.4`
+- `react-dom` `19.2.4`
+- `bootstrap` `5.3.8`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The eligibility rules use the college's `closingRank`, the selected course, and `annualFee`.
+- State filtering is optional when `Any` is selected.
+- Fees and ranks are validated in the UI before prediction.
